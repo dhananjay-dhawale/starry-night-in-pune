@@ -1,0 +1,154 @@
+---
+import "@fontsource-variable/dm-sans";
+import "../tour/style.css";
+const base = import.meta.env.BASE_URL;
+const names = [
+  [0, "Overview"],
+  [7, "Compete"],
+  [3, "Writing"],
+  [1, "Chess Analytics"],
+  [2, "Wearfolio"],
+  [5, "Dragon Palace"],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Knight’s Tour · Dhananjay Dhawale</title>
+    <link rel="icon" href={base + "knight.svg"} />
+    <style
+      is:inline
+      set:html={
+        "@font-face{font-family:Tour;src:url(" + base + "tour/title.woff2)}"
+      }
+    ></style>
+  </head>
+  <body style={`--paint:url(${base}art/sky.webp)`}>
+    <header>
+      <a href={base} class="identity">
+        <span>♞</span>Dhananjay Dhawale
+      </a>
+      <nav>
+        <a href={base + "portfolio/"}>Projects ↗</a>
+        <a href="https://github.com/dhananjay-dhawale">GitHub ↗</a>
+        <button id="music" aria-label="Discover piano" title="Piano">
+          ♫
+        </button>
+      </nav>
+    </header>
+    <main data-base={base}>
+      <section class="copy">
+        <div id="eyebrow">Pune, India　 /　 Software engineer</div>
+        <div aria-live="polite">
+          <h1 id="title">The Knight’s Tour</h1>
+          <p id="story">
+            I’m Dhananjay, a software engineer at BNY. I’ve solved 4,000+
+            problems and competed in 325+ live contests in two years.
+          </p>
+        </div>
+        <div id="collection"></div>
+        <p id="detail" aria-live="polite">
+          Choose a piece to open its story.
+        </p>
+        <div id="links"></div>
+        <div id="steps" hidden>
+          <div class="tour-caption">
+            <span>Warnsdorff’s rule</span>
+            <select id="pace" aria-label="Tour speed">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>
+                1×
+              </option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+            </select>
+          </div>
+          <div id="decision"></div>
+          <div id="options"></div>
+          <div class="row">
+            <button id="prev" aria-label="Previous move">
+              ←
+            </button>
+            <output id="count"></output>
+            <button id="next" aria-label="Next move">
+              →
+            </button>
+            <button id="auto">Play</button>
+          </div>
+          <input
+            id="scrub"
+            aria-label="Square number"
+            type="range"
+            min="1"
+            max="64"
+            value="1"
+          />
+        </div>
+      </section>
+      <section class="stage" aria-label="Interactive board">
+        <canvas
+          aria-label="Drag to rotate. Select a piece or use the chapter buttons."
+          id="board"
+        ></canvas>
+        <img
+          id="poster"
+          src={base + "tour/0.png"}
+          alt="A golden knight on a walnut board"
+          hidden
+        />
+        <div id="tools">
+          <button id="skip">Skip intro</button>
+          <button id="motion">Pause</button>
+          <button id="left" aria-label="Rotate left">
+            ↶
+          </button>
+          <button id="right" aria-label="Rotate right">
+            ↷
+          </button>
+          <button id="zoom" aria-label="Toggle zoom">
+            ＋
+          </button>
+        </div>
+      </section>
+    </main>
+    <footer>
+      {names.map(([id, n], i) => (
+        <button data-id={id} aria-pressed={i === 0}>
+          <small>0{i}</small>
+          {n}
+        </button>
+      ))}
+    </footer>
+    <dialog id="secret">
+      <button class="close" aria-label="Close">
+        ×
+      </button>
+      <small>Bonus track　 /　 01</small>
+      <h2>After hours</h2>
+      <div id="keys"></div>
+      <button id="melody">Play Ode to Joy</button>
+    </dialog>
+    <dialog id="memory">
+      <button class="close" aria-label="Close">
+        ×
+      </button>
+      <small>Bonus track　 /　 02</small>
+      <h2>One more ride</h2>
+      <img
+        loading="lazy"
+        src={base + "tour/ride.png"}
+        alt="An imagined anime scene of cyclists on the way to Dragon Palace"
+      />
+      <p>An illustrated memory of our team ride.</p>
+    </dialog>
+    <noscript>
+      <a href={base + "portfolio/"}>Read the project stories</a>
+    </noscript>
+    <script>
+      import "../tour/controller.js";
+    </script>
+  </body>
+</html>

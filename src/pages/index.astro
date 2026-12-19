@@ -1,0 +1,233 @@
+---
+import Portfolio from "../components/Portfolio.astro";
+import Terminal from "../components/Terminal";
+import "../style.css";
+import {
+  ArrowRight,
+  Music2,
+  VolumeX,
+  Sun,
+  Moon,
+  Menu,
+  X,
+  Map as MapIcon,
+  Footprints,
+  Bike,
+  MoveUpRight,
+} from "lucide-react";
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>A Starry Night in Pune · Dhananjay Dhawale</title>
+    <meta
+      name="description"
+      content="Walk and cycle through Dhananjay Dhawale’s painted Pune. Explore his projects, play the Knight’s Tour, or stop at the café."
+    />
+    <meta name="theme-color" content="#081939" />
+    <link rel="icon" href={base + "knight.svg"} />
+    <meta
+      property="og:image"
+      content={new URL(base + "art/cover.webp", Astro.site).href}
+    />
+  </head>
+  <body class="app" data-state="home">
+    <div id="cover">
+      <picture>
+        <source
+          media="(max-aspect-ratio: 4/5)"
+          srcset={base + "art/mobile.webp"}
+        />
+        <img src={base + "art/cover.webp"} alt="" fetchpriority="high" />
+      </picture>
+    </div>
+    <canvas id="world" aria-label="Explore Pune on foot or bicycle"></canvas>
+    <header>
+      <a href={base} class="brand">
+        <svg
+          width="35"
+          height="35"
+          viewBox="-20 -20 40 40"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          {Array.from({ length: 12 }, (_, i) => (
+            <path
+              transform={"rotate(" + i * 30 + ")"}
+              d={i % 3 ? "M-1 0L0 -14L1 0Z" : "M-2 0L0 -20L2 0Z"}
+            />
+          ))}
+        </svg>
+        Dhananjay Dhawale
+      </a>
+      <nav>
+        <a href={base + "portfolio/#about"} data-open="about">
+          About
+        </a>
+        <a href={base + "portfolio/#projects"} data-open="projects">
+          Projects
+        </a>
+        <a href={base + "resume.pdf"} target="_blank">
+          Résumé <MoveUpRight size={14} />
+        </a>
+      </nav>
+      <button id="sound" aria-label="Enable piano" aria-pressed="false">
+        <VolumeX size={19} />
+        <Music2 size={19} />
+        <span>Piano</span>
+      </button>
+      <button id="menu" aria-label="Menu" data-open="directory">
+        <Menu />
+      </button>
+    </header>
+    <main id="landing">
+      <div class="eyebrow">
+        <i></i> An interactive portfolio
+      </div>
+      <h1>
+        A Starry Night
+        <br />
+        <em>in Pune</em>
+      </h1>
+      <p>
+        Wander through my world of code, chess
+        <br class="wide" /> and quiet streets by the river.
+      </p>
+      <div class="actions">
+        <button class="primary" id="enter">
+          Enter the village <ArrowRight size={20} />
+        </button>
+        <a class="skip" href={base + "portfolio/"}>
+          View portfolio <MoveUpRight size={16} />
+        </a>
+      </div>
+    </main>
+    <footer>
+      <span>18°31′ N　73°51′ E</span>
+      <span id="credit">Pune, India</span>
+    </footer>
+    <noscript>
+      <a
+        class="primary"
+        style="position:fixed;bottom:5vh;left:10%"
+        href={base + "portfolio/"}
+      >
+        Read portfolio
+      </a>
+    </noscript>
+    <div id="room">
+      <div id="desk">
+        <button
+          id="computer"
+          data-open="terminal"
+          aria-label="Open terminal"
+        ></button>
+        <a
+          id="knight"
+          href={base + "board/"}
+          aria-label="The Knight’s Tour"
+        ></a>
+        <button id="cup" aria-label="Steam the coffee"></button>
+      </div>
+      <div class="caption">
+        <span id="roomtext">The study</span>
+        <button id="skip">Skip intro →</button>
+      </div>
+    </div>
+    <div id="play">
+      <div id="tools">
+        <button data-open="directory" aria-label="Map and places">
+          <MapIcon size={20} /> Places
+        </button>
+        <button id="day" aria-label="Switch time of day">
+          <Sun size={20} />
+          <Moon size={20} />
+        </button>
+      </div>
+      <div id="stop"></div>
+      <div id="pad">
+        <i></i>
+      </div>
+      <div id="controls">
+        <span id="hint">W A S D　 Walk　 ·　 Drag to look</span>
+        <button id="ride">
+          <Bike /> Ride
+        </button>
+        <button id="action">Enter</button>
+      </div>
+    </div>
+    <dialog aria-label="Portfolio">
+      <button id="close" aria-label="Close">
+        <X />
+      </button>
+      <section id="directory">
+        <small>A Starry Night in Pune</small>
+        <h2>Places</h2>
+        <div class="places">
+          {[
+            ["Study", "Terminal"],
+            ["Almond grove", "About"],
+            ["Gallery", "Projects"],
+            ["Chess Pavilion", "Chess Analytics"],
+            ["Riverside café", "Contact"],
+          ].map(([title, label], i) => (
+            <div>
+              <button data-go={i}>{title} →</button>
+              <button
+                data-open={
+                  [
+                    "terminal",
+                    "about",
+                    "projects",
+                    "chess-analytics",
+                    "connect",
+                  ][i]
+                }
+              >
+                {label}
+              </button>
+            </div>
+          ))}
+        </div>
+        <p>
+          Walk with WASD or the thumb control. Drag to look around. Press B to
+          ride or dismount and E to enter a nearby place.
+        </p>
+        <p>
+          <a href={base + "resume.pdf"} target="_blank">
+            Résumé ↗
+          </a>{" "}
+          <a href={base + "board/"}>Knight’s Tour ↗</a>
+        </p>
+        <label>
+          Piano volume{" "}
+          <input
+            type="range"
+            id="volume"
+            min="0"
+            max="1"
+            value=".55"
+            step=".05"
+          />
+        </label>
+        <button id="theme">Switch to day</button> ·{" "}
+        <a href={base + "portfolio/"}>Read without motion</a>
+      </section>
+      <section id="terminal">
+        <small>The study</small>
+        <h2>Terminal</h2>
+        <Terminal client:visible />
+      </section>
+      <Portfolio />
+    </dialog>
+    <audio id="piano" loop preload="none" src={base + "nocturne.mp3"}></audio>
+    <div id="message" role="status"></div>
+    <script>
+      import "../visit.js";
+    </script>
+  </body>
+</html>
