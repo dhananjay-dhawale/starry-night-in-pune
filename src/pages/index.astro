@@ -10,7 +10,7 @@ import {
   Moon,
   Menu,
   X,
-  Map as MapIcon,
+  Scan,
   Footprints,
   Bike,
   MoveUpRight,
@@ -45,7 +45,11 @@ const base = import.meta.env.BASE_URL;
         <img src={base + "art/cover.webp"} alt="" fetchpriority="high" />
       </picture>
     </div>
-    <canvas id="world" aria-label="Explore Pune on foot or bicycle"></canvas>
+    <canvas
+      id="world"
+      tabindex="-1"
+      aria-label="Explore Pune on foot or bicycle"
+    ></canvas>
     <header>
       <a href={base} class="brand">
         <svg
@@ -82,6 +86,7 @@ const base = import.meta.env.BASE_URL;
       </button>
       <button id="menu" aria-label="Menu" data-open="directory">
         <Menu />
+        <span>Places</span>
       </button>
     </header>
     <main id="landing">
@@ -140,8 +145,13 @@ const base = import.meta.env.BASE_URL;
     </div>
     <div id="play">
       <div id="tools">
-        <button data-open="directory" aria-label="Map and places">
-          <MapIcon size={20} /> Places
+        <button
+          id="quiet"
+          aria-label="Hide controls"
+          aria-pressed="false"
+          title="Hide controls (H)"
+        >
+          <Scan size={19} />
         </button>
         <button id="day" aria-label="Switch time of day">
           <Sun size={20} />
@@ -155,7 +165,9 @@ const base = import.meta.env.BASE_URL;
       <div id="controls">
         <span id="hint">W A S D　 Walk　 ·　 Drag to look</span>
         <button id="ride">
-          <Bike /> Ride
+          <Bike />
+          <Footprints />
+          <span>Ride</span>
         </button>
         <button id="action">Enter</button>
       </div>
@@ -195,7 +207,8 @@ const base = import.meta.env.BASE_URL;
         </div>
         <p>
           Walk with WASD or the thumb control. Drag to look around. Press B to
-          ride or dismount and E to enter a nearby place.
+          ride or dismount and E to enter a nearby place. Press H or double-tap
+          the scene to hide and restore controls.
         </p>
         <p>
           <a href={base + "resume.pdf"} target="_blank">

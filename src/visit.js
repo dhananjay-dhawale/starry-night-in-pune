@@ -59,6 +59,7 @@ document.addEventListener("visibilitychange", () => {
 });
 function openPanel(id, push = true) {
   clearTimeout(auto);
+  if (body.dataset.state === "room") $("#skip").textContent = "Enter village →";
   const panel = document.getElementById(id)?.closest("section");
   if (!panel) return;
   if (!dialog.open) prior = document.activeElement;
@@ -167,6 +168,7 @@ function study(intro = false) {
 }
 $("#cup").onclick = (e) => {
   clearTimeout(auto);
+  $("#skip").textContent = "Enter village →";
   e.target.classList.add("steam");
   message("A quiet coffee by the river.");
   setTimeout(() => $("#cup").classList.remove("steam"), 2100);
@@ -178,6 +180,7 @@ async function start(i, flight = false) {
   clearTimeout(auto);
   $("#skip").textContent = "Opening…";
   const world = await prepare();
+  if (world) await world.ready;
   entering = false;
   if (!world) {
     location.href = base + "portfolio/";
@@ -190,7 +193,7 @@ async function start(i, flight = false) {
   world.go(i, flight && !reduced.matches);
   body.classList.toggle("arrival", flight && !reduced.matches);
   body.dataset.state = "play";
-  $("#ride").focus({ preventScroll: true });
+  $("#world").focus({ preventScroll: true });
 }
 $("#enter").onclick = () => study(true);
 $("#skip").onclick = () => start(0);

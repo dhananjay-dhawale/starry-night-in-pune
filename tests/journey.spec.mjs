@@ -159,3 +159,40 @@ test("painted study controls align in portrait by day and night", async ({
   await p.mouse.click(218, 574);
   await expect(p).toHaveURL(/board\//);
 });
+test("unobstructed view, steering, and rapid place changes", async ({
+  page: p,
+}) => {
+  await p.goto(base);
+  await p.click("#enter");
+  await p.click("#skip");
+  await p.click("#quiet");
+  await expect(p.locator("body")).toHaveClass(/quiet/);
+  await p.keyboard.press("h");
+  await expect(p.locator("body")).not.toHaveClass(/quiet/);
+  await p.mouse.move(610, 330);
+  await p.mouse.down();
+  await p.mouse.move(850, 400, { steps: 6 });
+  await p.mouse.up();
+  await p.keyboard.down("a");
+  await p.waitForTimeout(600);
+  await p.keyboard.up("a");
+  await p.click("#menu");
+  await p.click('[data-go="4"]');
+  await expect(p.locator("#stop")).toHaveText(/café/);
+  await p.click("#menu");
+  await p.click('[data-go="1"]');
+  await expect(p.locator("#ride")).toContainText("Call bike");
+  await p.click("#ride");
+  await expect(p.locator("#ride")).toHaveText(/Ride/);
+  await p.click("#ride");
+  await expect(p.locator("#ride")).toHaveText(/Dismount/);
+  await p.click("#menu");
+  await p.click('[data-go="2"]');
+  await expect(p.locator("#action")).toHaveText(/Projects/);
+  await p.click("#action");
+  await expect(p.locator("dialog")).toBeVisible();
+  await p.goBack();
+  await expect(p.locator("dialog")).toBeHidden();
+  await p.click("#ride");
+  await expect(p.locator("#ride")).toContainText("Ride");
+});

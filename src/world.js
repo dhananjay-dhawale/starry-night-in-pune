@@ -1,3 +1,4 @@
+import { easel } from "./pigment.js";
 import * as T from "three";
 import { landscape } from "./village.js";
 import { traveler } from "./traveler.js";
@@ -6,14 +7,15 @@ export function create({ day, active, openPanel, message, reduced }) {
   const canvas = $("world"),
     renderer = new T.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: false,
       powerPreference: "high-performance",
     });
   const camera = new T.PerspectiveCamera(58, 1, 0.055, 200),
     scene = new T.Scene();
   scene.background = new T.Color(0x173964);
-  const land = landscape(scene, day),
-    { bike, animate } = traveler(scene);
+  const paint = easel(renderer),
+    land = landscape(scene, day),
+    { bike, animate, ready: riderReady } = traveler(scene);
   bike.position.set(1.48, 0, 21.8);
   bike.rotation.y = 0.36;
   // An open timber casement between the painted study and the lane.
@@ -47,10 +49,32 @@ export function create({ day, active, openPanel, message, reduced }) {
     last = 0,
     flight = 0,
     near,
-    look = 0;
+    viewYaw = 0,
+    boom = 4.55,
+    lean = 0;
+
+  let quiet = false,
+    tap = 0;
+  function setQuiet(next) {
+    quiet = next;
+    document.body.classList.toggle("quiet", quiet);
+    $("quiet").setAttribute("aria-pressed", String(quiet));
+    $("quiet").ariaLabel = quiet ? "Show controls" : "Hide controls";
+    message(quiet ? "Press H or double-tap to show controls" : "");
+  }
+  $("quiet").onclick = () => setQuiet(!quiet);
+  canvas.addEventListener("pointerdown", (e) => {
+    const t = performance.now();
+    if (t - tap < 310 && tap > 0) {
+      setQuiet(!quiet);
+      tap = 0;
+    } else tap = t;
+  });
   const keys = new Set(),
     pad = $("pad"),
     stick = pad.firstElementChild;
+  let pitch = 0,
+    dragY = 0;
   let joyX = 0,
     joyY = 0,
     drag = null,
@@ -68,30 +92,73 @@ export function create({ day, active, openPanel, message, reduced }) {
   }
   resize();
   window.addEventListener("resize", resize);
+
+  // Scenery solids block the lens. Low curbs and the river only block the rider.
+  function solid(a, b, margin = 0.38) {
+    const A = Math.abs(a),
+      B = Math.abs(b);
+    if (A > 23 - margin || B > 30 - margin) return true;
+    if (b > 0) {
+      if (
+        b > 15.5 - margin &&
+        b < 24.5 + margin &&
+        a < -6.67 + margin &&
+        a > -12.8 - margin
+      )
+        return true;
+      if (
+        b > 15 - margin &&
+        b < 25 + margin &&
+        a > 7.84 - margin &&
+        a < 14 + margin
+      )
+        return true;
+      if (Math.hypot(A - 5.6, b - 13) < 0.23 + margin) return true;
+    } else {
+      if (
+        A > 12.83 - margin &&
+        A < 19 + margin &&
+        b < -12.9 + margin &&
+        b > -24 - margin
+      )
+        return true;
+      if (
+        Math.hypot(A - 7, b + 12) < 0.25 + margin ||
+        Math.hypot(a, b + 20) < 1.02 + margin
+      )
+        return true;
+      if (
+        Math.abs(A - 3.78) < 0.26 + margin &&
+        [-14.22, -18, -21.78].some((t) => Math.abs(b - t) < 0.26 + margin)
+      )
+        return true;
+    }
+    if (
+      Math.abs(A - 2.88) < margin + 0.1 &&
+      [-6, 0, 6].some((t) => Math.abs(b - t) < margin + 0.1)
+    )
+      return true;
+    return false;
+  }
   function allowed(a, b) {
-    if (Math.abs(a) > 21 || Math.abs(b) > 27.5) return false;
-    if (Math.abs(b) < 8.3 && Math.abs(a) > 2.26) return false;
-    if (b > 14 && b < 26 && ((a > 7.25 && a < 14.7) || (a < -6.1 && a > -13.5)))
-      return false;
-    if (b < -11.9 && b > -25 && Math.abs(a) > 12.15 && Math.abs(a) < 19.7)
-      return false;
-    if (Math.hypot(a, b + 20) < 1.45) return false;
+    const A = Math.abs(a),
+      B = Math.abs(b);
+    if (A > 21 || B > 27.4 || solid(a, b)) return false;
+    if (B < 8.34 && A > 2.23) return false;
+    if ((b > 8 && a > 13.8) || (b > 8 && a < -14)) return false;
+    if (b < -8 && A > 18.7) return false;
     if (
-      Math.abs(Math.abs(a) - 3.78) < 0.62 &&
-      [-14.22, -18, -21.78].some((t) => Math.abs(b - t) < 0.65)
+      a > 4.95 &&
+      a < 6.85 &&
+      (Math.abs(b - 17) < 1.67 || Math.abs(b - 22) < 1.67)
     )
       return false;
     if (
-      a > 5 &&
-      a < 6.9 &&
-      (Math.abs(b - 17) < 1.63 || Math.abs(b - 22) < 1.63)
+      (Math.abs(a + 6.12) < 0.78 || Math.abs(a - 7.32) < 0.75) &&
+      [16, 21, 24].some((t) => Math.abs(t - b) < 0.72)
     )
       return false;
-    if (Math.abs(a) > 14 && b > 8.5) return false;
-    return ![
-      [5.6, 13],
-      [7, -12],
-    ].some(([cx, cz]) => Math.hypot(Math.abs(a) - cx, b - cz) < 0.64);
+    return true;
   }
   function reset() {
     keys.clear();
@@ -101,10 +168,10 @@ export function create({ day, active, openPanel, message, reduced }) {
   }
   addEventListener("blur", reset);
   function displace(a, b, dir) {
-    for (let d of [1, -1, 0, 2, 3, 4]) {
+    for (let d of [1, -1, 0, 2, 0.5, -0.5, 1.5, -1.5]) {
       let X = a + Math.cos(dir + (d * Math.PI) / 2) * 1.15,
         Z = b - Math.sin(dir + (d * Math.PI) / 2) * 1.15;
-      if (allowed(X, Z)) return [X, Z];
+      if (allowed(X, Z) && allowed((X + a) * 0.5, (Z + b) * 0.5)) return [X, Z];
     }
     return [a, b];
   }
@@ -129,7 +196,7 @@ export function create({ day, active, openPanel, message, reduced }) {
     reset();
   }
   function enter() {
-    if (near) {
+    if (near && !flight) {
       if (riding) toggle();
       openPanel(near[3]);
     }
@@ -139,6 +206,10 @@ export function create({ day, active, openPanel, message, reduced }) {
   addEventListener("keydown", (e) => {
     if (!active() || e.metaKey || e.altKey || e.ctrlKey) return;
     const k = e.key.toLowerCase();
+    if (k === "h" && !e.repeat) {
+      setQuiet(!quiet);
+      return;
+    }
     if (
       ![
         "w",
@@ -155,7 +226,12 @@ export function create({ day, active, openPanel, message, reduced }) {
       ].includes(k)
     )
       return;
-    if (k === " " && document.activeElement.tagName === "BUTTON") return;
+    if (
+      k === " " &&
+      document.activeElement.tagName === "BUTTON" &&
+      document.activeElement.matches(":focus-visible")
+    )
+      return;
     e.preventDefault();
     flight = 0;
     keys.add(k);
@@ -167,11 +243,18 @@ export function create({ day, active, openPanel, message, reduced }) {
   canvas.onpointerdown = (e) => {
     canvas.setPointerCapture(e.pointerId);
     drag = e.clientX;
+    dragY = e.clientY;
     flight = 0;
   };
   canvas.onpointermove = (e) => {
     if (drag !== null) {
       yaw -= (e.clientX - drag) * 0.005;
+      pitch = T.MathUtils.clamp(
+        pitch + (e.clientY - dragY) * 0.002,
+        -0.38,
+        0.26,
+      );
+      dragY = e.clientY;
       drag = e.clientX;
     }
   };
@@ -213,6 +296,7 @@ export function create({ day, active, openPanel, message, reduced }) {
         near?.[2],
         !!flight,
         Math.abs(z) < 8,
+        Math.cos(yaw) > 0.65,
         z > 8 && Math.abs(x) < 5,
         touch,
       ].join("|");
@@ -223,7 +307,7 @@ export function create({ day, active, openPanel, message, reduced }) {
       : near?.[2] ||
         (Math.abs(z) < 8
           ? "Mutha bridge"
-          : z > 8 && Math.abs(x) < 5
+          : z > 8 && Math.abs(x) < 5 && Math.cos(yaw) > 0.65
             ? "Chess Pavilion ↑"
             : "");
     $("action").hidden = !near || !!flight;
@@ -237,7 +321,8 @@ export function create({ day, active, openPanel, message, reduced }) {
           connect: "Contact",
         }[near[3]]
       : "";
-    $("ride").lastChild.textContent = (touch ? " " : " B · ") + text;
+    $("ride").querySelector("span").textContent = (touch ? "" : "B · ") + text;
+    $("ride").classList.toggle("mounted", riding);
     $("hint").textContent = riding
       ? "W S　Pedal / brake　 ·　 A D　Steer"
       : "W A S D　 Walk　 ·　 Drag to look";
@@ -260,7 +345,10 @@ export function create({ day, active, openPanel, message, reduced }) {
     let turn = down("a", "arrowleft") - down("d", "arrowright") - joyX;
     let drive = down("w", "arrowup") - down("s", "arrowdown") + joyY;
     if (Math.abs(turn) < 0.08) turn = 0;
-    yaw += turn * dt * (riding ? 1.28 : 2.12);
+    yaw +=
+      turn *
+      dt *
+      (riding ? 1.14 + Math.min(1, Math.abs(speed) / 5) * 0.46 : 2.12);
     let target = keys.has(" ")
       ? 0
       : drive * (riding ? (drive < 0 ? 2.4 : 7.6) : 3.05);
@@ -275,54 +363,97 @@ export function create({ day, active, openPanel, message, reduced }) {
       dz = -Math.cos(yaw) * dist;
     let ax = x,
       az = z;
-    if (allowed(x + dx, z)) x += dx;
-    if (allowed(x, z + dz)) z += dz;
+    const steps = Math.max(1, Math.ceil(Math.abs(dist) / 0.1));
+    for (let i = 0; i < steps; i++) {
+      if (allowed(x + dx / steps, z)) x += dx / steps;
+      if (allowed(x, z + dz / steps)) z += dz / steps;
+    }
     let moved = Math.hypot(x - ax, z - az);
     if (moved < 0.0001 && Math.abs(dist) > 0.001) speed = 0;
-    animate(x, z, yaw, riding, moved * Math.sign(speed), speed);
-    let d = camera.aspect < 1 ? 4.6 : 3.8;
-    for (let t = 0.2; t < d; t += 0.17) {
-      let X = x + Math.sin(yaw) * t,
-        Z = z + Math.cos(yaw) * t;
-      if (!allowed(X, Z) && Math.abs(Z) > 8.3) {
-        d = Math.max(1.12, t - 0.22);
+    lean = T.MathUtils.damp(lean, riding ? turn * speed * 0.028 : 0, 7, dt);
+    animate(
+      x,
+      z,
+      yaw,
+      riding,
+      moved * Math.sign(speed),
+      moved / Math.max(0.001, dt),
+      lean,
+    );
+
+    viewYaw +=
+      Math.atan2(Math.sin(yaw - viewYaw), Math.cos(yaw - viewYaw)) *
+      (1 - Math.exp(-dt * (reduced.matches ? 50 : 11)));
+    const sn = Math.sin(viewYaw),
+      cs = Math.cos(viewYaw),
+      portrait = camera.aspect < 1;
+    let desired = portrait ? 4.45 : riding ? 5.05 : 4.2;
+    const offset = portrait ? 0 : 0.54;
+    for (let t = 0.05; t < desired; t += 0.095) {
+      const ox = sn * t + (cs * offset * t) / desired,
+        oz = cs * t - (sn * offset * t) / desired;
+      if (
+        solid(x + ox, z + oz, 0.28) ||
+        (Math.abs(Math.abs(x + ox) - 5.6) < 0.82 &&
+          Math.abs(z + oz - 13) < 1.44)
+      ) {
+        desired = Math.max(0.19, t - 0.17);
         break;
       }
     }
-    const k = flight * flight * (3 - 2 * flight);
+    boom = Math.min(desired, T.MathUtils.damp(boom, desired, 5, dt));
+    if (Math.abs(speed) > 0.1 && drag === null)
+      pitch = T.MathUtils.damp(pitch, 0, 1.6, dt);
+    const k = flight * flight * (3 - 2 * flight),
+      side = offset * Math.min(boom / 4, 1);
+    const lift = 1.88 * Math.max(0, 1 - boom / 2.6);
     camera.position.set(
-      x + Math.sin(yaw) * d + Math.sin(k * Math.PI) * 2,
-      2.04 + Math.min(1, d / 3) * 0.44 + 4.8 * k,
-      z + Math.cos(yaw) * (d + 1.85 * k),
+      x + sn * boom + cs * side + Math.sin(k * Math.PI) * 1.8,
+      1.87 + lift + 5.4 * k,
+      z + cs * (boom + 1.38 * k) - sn * side,
     );
     camera.lookAt(
-      x - Math.sin(yaw) * 3,
-      1.46 + k * 1.7,
-      z - Math.cos(yaw) * (3 + 12 * k),
+      x - sn * (2.4 + 10 * k) + cs * side * 0.73,
+      1.67 + 1.5 * k - lift * 1.1,
+      z - cs * (2.4 + 10 * k) - sn * side * 0.73,
     );
+    camera.rotateX(pitch);
     casement.visible = k > 0.4;
     land.update(camera, reduced.matches ? 0 : clock);
     hud();
-    renderer.render(scene, camera);
+    paint(scene, camera);
   }
   canvas.addEventListener("webglcontextlost", () =>
     location.assign(import.meta.env.BASE_URL + "portfolio/"),
   );
   requestAnimationFrame(frame);
   return {
+    ready: Promise.all([land.ready, riderReady]),
     reset,
     theme: land.theme,
     go(i, intro) {
+      setQuiet(false);
       reset();
       if (riding) toggle();
       const [a, b] = stops[i];
       x = a;
       z = b;
-      yaw = [0, -Math.PI / 2, Math.PI / 2, 0, Math.PI / 2][i];
+      yaw = [0, 1.9, Math.PI / 2, 0, -Math.PI / 2][i];
+      viewYaw = yaw;
+      pitch = 0;
+      boom = 4.2;
       flight = intro ? 1 : 0;
+      if (i === 1) {
+        x = -9;
+        z = 10.3;
+      }
       if (i === 2) x = -8;
+      if (i === 3) {
+        x = -1.5;
+        z = -12.6;
+      }
       if (i === 4) {
-        x = 4;
+        x = 2.2;
         z = 19;
       }
     },

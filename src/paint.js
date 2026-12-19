@@ -24,26 +24,9 @@ function brush(c, x, y, w, h, color, angle = 0) {
   c.fill();
   c.restore();
 }
-function paint(c, n, road) {
-  c.fillStyle = road ? "#20325b" : "#ded4bb";
+function paint(c, n) {
+  c.fillStyle = "#ded4bb";
   c.fillRect(0, 0, n, n);
-  if (road)
-    for (let i = 0; i < 20; i++)
-      for (let j = -1; j < 12; j++) {
-        let x = ((j + (i % 2) / 2) * n) / 11,
-          y = (i * n) / 20;
-        c.fillStyle = [
-          "#656ea1",
-          "#556898",
-          "#465583",
-          "#747fa8",
-          "#ab8470",
-          "#657897",
-        ][Math.floor(random() * 6)];
-        c.beginPath();
-        c.roundRect(x, y, n / 11 - 1, n / 20 - 2, 4);
-        c.fill();
-      }
   for (let i = 0; i < 12000; i++) {
     let x = random() * n,
       y = random() * n;
@@ -54,12 +37,11 @@ function paint(c, n, road) {
       random() * 24 + 3,
       1 + random() * 5,
       random() < 0.5 ? "#fff2ca42" : "#131b442d",
-      road ? Math.sin(y / 40) * 0.25 : Math.sin(x / 44) * 0.7,
+      Math.sin(x / 44) * 0.7,
     );
   }
 }
-export const oil = canvasTexture((c, n) => paint(c, n, false));
-export const paving = canvasTexture((c, n) => paint(c, n, true));
+export const oil = canvasTexture(paint);
 export const glow = canvasTexture((c, n) => {
   const a = n / 2,
     g = c.createRadialGradient(a, a, 0, a, a, a);

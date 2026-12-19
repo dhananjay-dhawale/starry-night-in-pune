@@ -22,3 +22,9 @@ Astro renders both the main page and the static route using the same content. Th
 The village, its generated oil painting textures, original synthesized nocturne and visitor controls were created for this project. The score source lives in scripts/nocturne.mjs. The three-dimensional scene uses instanced geometry, painted surfaces and procedurally animated joints. The cover and desk are illustrated stills.
 
 Dhananjay’s public content, résumé, photographs, terminal, audio effects and Knight’s Tour were adapted from [his original portfolio](https://github.com/dhananjay-dhawale/astro-portfolio/tree/1716e043bdedf3a0264c98b2c37b0c25c92271f9). See public/tour/LICENSE for the included typeface. The contact form uses the original Formspree endpoint.
+
+## Village rendering
+
+The scene uses its own painted masonry, hillside panorama and architectural atlas. The water shader mixes a reflected skyline with rippled lantern highlights. The paving shader reads a baked light map, and the final rendering pass uses local image gradients to draw pigment along silhouettes. The camera, bicycle and walker share collision geometry for solid obstacles, with separate travel limits at the river.
+
+Use H or double-tap the scene to hide and restore the controls. Drag vertically to change camera pitch. Move to return to the normal view. On touch devices the thumb control still works while hidden.

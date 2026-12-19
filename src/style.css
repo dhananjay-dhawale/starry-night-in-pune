@@ -756,3 +756,241 @@ dialog {
     top: 70%;
   }
 }
+
+/* The walking view keeps the center and the rider's feet clear. */
+#menu span,
+body[data-state="play"] header nav,
+#ride:not(.mounted) svg:nth-child(2),
+#ride.mounted svg:first-child {
+  display: none;
+}
+body[data-state="play"] #menu,
+body[data-state="play"] #sound,
+#tools button {
+  background: none;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  backdrop-filter: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 2px;
+  line-height: 1;
+  text-shadow: 0 2px 5px #040f2a;
+}
+body[data-state="play"] #menu span {
+  display: inline;
+}
+body[data-state="play"] header {
+  top: 22px;
+  left: 3vw;
+  right: 3vw;
+  gap: 24px;
+  font-size: 15px;
+}
+body[data-state="play"] .brand {
+  font-size: 23px;
+  gap: 9px;
+}
+body[data-state="play"] .brand svg {
+  width: 26px;
+}
+#tools {
+  right: calc(3vw + 195px);
+  top: 21px;
+  gap: 18px;
+}
+#tools button {
+  width: 34px;
+  min-height: 40px;
+  justify-content: center;
+  filter: drop-shadow(0 2px 5px #051127);
+}
+#stop {
+  top: 35px;
+  line-height: 16px;
+  letter-spacing: 0.18em;
+  color: var(--cream);
+  font-size: 11px;
+  pointer-events: none;
+}
+#stop:not(:empty):before,
+#stop:not(:empty):after {
+  content: "✦";
+  margin: 0 14px;
+  color: var(--gold);
+}
+#play:after {
+  background: linear-gradient(
+    #041129b3,
+    transparent 17%,
+    transparent 80%,
+    #0411298c
+  );
+}
+#controls {
+  left: auto;
+  right: 3%;
+  transform: none;
+  bottom: 4%;
+  gap: 12px;
+}
+#hint {
+  position: fixed;
+  left: 3%;
+  bottom: 4.8%;
+  font-size: 14px;
+  padding: 7px 0;
+  letter-spacing: 0.055em;
+  text-shadow: 0 2px 4px #030617;
+  background: none;
+  border: none;
+  backdrop-filter: none;
+}
+#play #controls button {
+  font-size: 14px;
+  padding: 11px 18px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+#play #controls button:hover {
+  border-color: var(--gold);
+}
+#ride svg {
+  width: 20px;
+  height: 20px;
+}
+body.quiet[data-state="play"]
+  :is(header, #stop, #hint, #tools, #controls, #pad) {
+  opacity: 0;
+  pointer-events: none;
+}
+body.quiet[data-state="play"] :is(#tools, #controls) button {
+  pointer-events: none;
+}
+body.quiet[data-state="play"] #play:after {
+  background: none;
+}
+body.quiet[data-state="play"] :is(#pad, #controls):focus-within {
+  outline: none;
+}
+@media (max-width: 1020px) {
+  #stop {
+    top: 87px;
+  }
+}
+@media (max-width: 850px), (pointer: coarse) {
+  #controls {
+    right: 5%;
+    bottom: 6%;
+    align-items: flex-end;
+    flex-direction: column;
+  }
+  #pad {
+    bottom: 6%;
+  }
+  #pad i {
+    pointer-events: none;
+  }
+  #stop {
+    top: 78px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  body[data-state="play"] header {
+    gap: 12px;
+    top: 14px;
+    right: 4%;
+  }
+  body[data-state="play"] #menu span,
+  body[data-state="play"] #sound span {
+    display: none;
+  }
+  #tools {
+    top: 12px;
+    right: calc(4% + 78px);
+    gap: 4px;
+  }
+  body[data-state="play"] .brand {
+    font-size: 19px;
+  }
+  #play #controls button {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  body[data-state="play"] .brand {
+    font-size: 16px;
+    gap: 4px;
+  }
+  body[data-state="play"] .brand svg {
+    width: 18px;
+  }
+}
+body[data-state="play"] header {
+  pointer-events: none;
+}
+body[data-state="play"] header > * {
+  pointer-events: auto;
+}
+#play #tools {
+  z-index: 5;
+}
+body.quiet[data-state="play"] header > * {
+  pointer-events: none;
+}
+#world {
+  cursor: grab;
+}
+#world:active {
+  cursor: grabbing;
+}
+#world:focus {
+  outline: none;
+}
+body.quiet[data-state="play"] #pad {
+  pointer-events: auto;
+}
+body.quiet[data-state="play"] #pad:active {
+  opacity: 0.3;
+}
+#controls button:active {
+  transform: translateY(1px);
+}
+#directory.active {
+  position: relative;
+}
+dialog:has(#directory.active) {
+  background:
+    linear-gradient(150deg, #02143091, #05132aef 35%, #081a32 65%),
+    url("/starry-night-in-pune/art/valley.webp") center top / auto 355px
+      no-repeat,
+    #06162e;
+}
+.places button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.places button:first-child:before {
+  content: "✧";
+  font: 18px Georgia;
+  color: var(--gold);
+}
+.places button:first-child:hover:before {
+  content: "✦";
+}
+@media (max-width: 440px) {
+  .places button:first-child {
+    font-size: 20px;
+    gap: 7px;
+  }
+  .places button:first-child:before {
+    display: none;
+  }
+  .places button + button {
+    font-size: 12px;
+  }
+}
