@@ -684,20 +684,7 @@ body.arrival #world {
   #room {
     background: radial-gradient(ellipse, #224673, #040d28);
   }
-  #room:before {
-    content: "The study";
-    font: 500 44px var(--serif);
-    position: absolute;
-    top: 23%;
-    width: 100%;
-    text-align: center;
-  }
-  #room:after {
-    content: "Explore the desk";
-    font-size: 14px;
-    text-align: center;
-    padding-top: 70dvh;
-  }
+
   #desk > * {
     z-index: 1;
   }
@@ -742,5 +729,30 @@ dialog {
   .primary {
     font-size: 13px;
     padding: 12px;
+  }
+}
+@media (max-aspect-ratio: 9/10) {
+  #desk {
+    width: max(100vw, 54dvh);
+    height: max(100dvh, 148vw);
+    aspect-ratio: auto;
+  }
+  #desk > * {
+    width: 21%;
+    height: 13%;
+  }
+  #computer {
+    left: 19%;
+    top: 63%;
+  }
+  #knight,
+  .day #knight {
+    left: 55%;
+    top: 68%;
+  }
+  #cup,
+  .day #cup {
+    left: 81%;
+    top: 70%;
   }
 }

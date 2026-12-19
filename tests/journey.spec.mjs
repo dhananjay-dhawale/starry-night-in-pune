@@ -128,3 +128,34 @@ test("no webgl", async ({ page: p }) => {
   await p.click("#skip");
   await expect(p.locator("#chess-analytics")).toBeVisible();
 });
+test("painted study controls align in portrait by day and night", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.goto(base);
+  await p.click("#enter");
+  for (const name of ["studytall", "sunroomtall"]) {
+    await expect(p.locator("#desk")).toHaveCSS(
+      "background-image",
+      new RegExp(name),
+    );
+    await p.mouse.click(325, 592);
+    await expect(p.locator("#message")).toContainText("coffee");
+    await p.mouse.click(54, 532);
+    await expect(p.locator("#terminal")).toBeVisible();
+    await p.click("#close");
+    await expect(p).toHaveURL(base);
+    await expect
+      .poll(() => p.evaluate(() => document.elementFromPoint(218, 574)?.id))
+      .toBe("knight");
+    if (name === "studytall") {
+      await p.click("#menu");
+      await p.click("#theme");
+      await p.click("#close");
+      await expect(p).toHaveURL(base);
+    }
+  }
+  await p.mouse.click(218, 574);
+  await expect(p).toHaveURL(/board\//);
+});

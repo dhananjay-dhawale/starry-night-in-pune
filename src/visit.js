@@ -84,6 +84,7 @@ function closePanel() {
   if (dialog.open) dialog.close();
 }
 dialog.onclose = () => {
+  if (dialog.open) return;
   if (location.hash) {
     if (history.state?.panel) history.back();
     else history.replaceState(null, "", location.pathname);
@@ -115,12 +116,19 @@ window.onpopstate = () =>
   location.hash ? openPanel(location.hash.slice(1), false) : closePanel();
 if (location.hash) openPanel(location.hash.slice(1), false);
 window.addEventListener("pageshow", audio);
+const portrait = matchMedia("(max-aspect-ratio: 9/10)");
+portrait.addEventListener("change", setDay);
 function setDay() {
   body.classList.toggle("day", day);
   $("#theme").textContent = day ? "Switch to night" : "Switch to day";
   if (body.dataset.state === "room")
     $("#desk").style.backgroundImage =
-      "url(" + base + "art/" + (day ? "sunroom" : "study") + ".webp)";
+      "url(" +
+      base +
+      "art/" +
+      (day ? "sunroom" : "study") +
+      (portrait.matches ? "tall" : "") +
+      ".webp)";
   scene?.theme(day);
 }
 $("#day").onclick = $("#theme").onclick = () => {
